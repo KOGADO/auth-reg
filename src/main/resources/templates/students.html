@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Студенты - EduManager Pro</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="/css/modern-style.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Floating Elements -->
+    <div class="floating-elements">
+        <div class="floating-element"></div>
+        <div class="floating-element"></div>
+        <div class="floating-element"></div>
+    </div>
+
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-graduation-cap me-2"></i>EduManager Pro
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <div class="navbar-nav ms-auto">
+                    <a class="nav-link active" href="/students">
+                        <i class="fas fa-user-graduate me-1"></i>Студенты
+                    </a>
+                    <a class="nav-link" href="/groups">
+                        <i class="fas fa-users me-1"></i>Группы
+                    </a>
+                    <a class="nav-link" href="/courses">
+                        <i class="fas fa-book me-1"></i>Курсы
+                    </a>
+                    <a class="nav-link" href="/teachers">
+                        <i class="fas fa-chalkboard-teacher me-1"></i>Преподаватели
+                    </a>
+                    <a class="nav-link" href="/addresses">
+                        <i class="fas fa-map-marker-alt me-1"></i>Адреса
+                    </a>
+                    <button class="btn theme-toggle ms-3" onclick="toggleTheme()">
+                        <i class="fas fa-moon" id="theme-icon"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <!-- Сообщения -->
+        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show modern-card" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            <span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Заголовок и кнопка добавления -->
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <h1 class="page-title">
+                    <i class="fas fa-user-graduate me-3"></i>Студенты
+                </h1>
+                <p class="page-subtitle">Управление информацией о студентах</p>
+            </div>
+            <div class="col-md-4 text-end d-flex align-items-end justify-content-end">
+                <a href="/students/new" class="btn btn-modern btn-primary-modern">
+                    <i class="fas fa-plus me-2"></i>Добавить студента
+                </a>
+            </div>
+        </div>
+
+        <!-- Фильтры и поиск -->
+        <div class="modern-card mb-4">
+            <div class="card-header" style="background: rgba(255, 255, 255, 0.1); border-bottom: 1px solid rgba(255, 255, 255, 0.2);">
+                <h5 class="mb-0 text-white">
+                    <i class="fas fa-filter me-2"></i>Фильтры и поиск
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="get" th:action="@{/students}">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label for="search" class="modern-form-label">Поиск</label>
+                            <input type="text" class="form-control modern-form-control" id="search" name="search" 
+                                   th:value="${search}" placeholder="Имя, фамилия...">
+                        </div>
+                        <div class="col-md-2">
+                            <label for="groupId" class="modern-form-label">Группа</label>
+                            <select class="form-select modern-form-control" id="groupId" name="groupId">
+                                <option value="">Все группы</option>
+                                <option th:each="group : ${groups}" 
+                                        th:value="${group.id}" 
+                                        th:text="${group.name}"
+                                        th:selected="${groupId != null and groupId == group.id}">
+                                </option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="courseYear" class="modern-form-label">Курс</label>
+                            <select class="form-select modern-form-control" id="courseYear" name="courseYear">
+                                <option value="">Все курсы</option>
+                                <option th:each="year : ${#numbers.sequence(1,6)}" 
+                                        th:value="${year}" 
+                                        th:text="${year + ' курс'}"
+                                        th:selected="${courseYear != null and courseYear == year}">
+                                </option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="startDate" class="modern-form-label">Дата рождения от</label>
+                            <input type="date" class="form-control modern-form-control" id="startDate" name="startDate" 
+                                   th:value="${startDate}">
+                        </div>
+                        <div class="col-md-2">
+                            <label for="endDate" class="modern-form-label">Дата рождения до</label>
+                            <input type="date" class="form-control modern-form-control" id="endDate" name="endDate" 
+                                   th:value="${endDate}">
+                        </div>
+                        <div class="col-md-1 d-flex align-items-end">
+                            <button type="submit" class="btn btn-modern btn-info-modern w-100">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Таблица студентов -->
+        <div class="modern-table">
+            <div class="card-header d-flex justify-content-between align-items-center" style="background: rgba(255, 255, 255, 0.1); border-bottom: 1px solid rgba(255, 255, 255, 0.2);">
+                <h5 class="mb-0 text-white">
+                    <i class="fas fa-list me-2"></i>Список студентов
+                </h5>
+                <small class="text-white-50">
+                    Показано: <span th:text="${totalElements}">0</span> из <span th:text="${totalElements}">0</span>
+                </small>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>
+                                <a th:href="@{/students(page=${currentPage}, size=${size}, sortBy='id', sortDir=${sortBy == 'id' and sortDir == 'asc' ? 'desc' : 'asc'}, search=${search}, groupId=${groupId}, courseYear=${courseYear}, startDate=${startDate}, endDate=${endDate})}" 
+                                   class="text-decoration-none text-white">
+                                    ID
+                                    <i th:if="${sortBy == 'id'}" 
+                                       th:class="${sortDir == 'asc' ? 'fas fa-sort-up' : 'fas fa-sort-down'}" 
+                                       class="fas fa-sort ms-1"></i>
+                                </a>
+                            </th>
+                            <th>
+                                <a th:href="@{/students(page=${currentPage}, size=${size}, sortBy='firstName', sortDir=${sortBy == 'firstName' and sortDir == 'asc' ? 'desc' : 'asc'}, search=${search}, groupId=${groupId}, courseYear=${courseYear}, startDate=${startDate}, endDate=${endDate})}" 
+                                   class="text-decoration-none text-white">
+                                    Имя
+                                    <i th:if="${sortBy == 'firstName'}" 
+                                       th:class="${sortDir == 'asc' ? 'fas fa-sort-up' : 'fas fa-sort-down'}" 
+                                       class="fas fa-sort ms-1"></i>
+                                </a>
+                            </th>
+                            <th>
+                                <a th:href="@{/students(page=${currentPage}, size=${size}, sortBy='lastName', sortDir=${sortBy == 'lastName' and sortDir == 'asc' ? 'desc' : 'asc'}, search=${search}, groupId=${groupId}, courseYear=${courseYear}, startDate=${startDate}, endDate=${endDate})}" 
+                                   class="text-decoration-none text-white">
+                                    Фамилия
+                                    <i th:if="${sortBy == 'lastName'}" 
+                                       th:class="${sortDir == 'asc' ? 'fas fa-sort-up' : 'fas fa-sort-down'}" 
+                                       class="fas fa-sort ms-1"></i>
+                                </a>
+                            </th>
+                            <th class="text-white">Email</th>
+                            <th class="text-white">Телефон</th>
+                            <th class="text-white">Курс</th>
+                            <th class="text-white">Группа</th>
+                            <th class="text-white">Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="student : ${students.content}" th:if="${students.content.size() > 0}">
+                            <td class="text-white" th:text="${student.id}"></td>
+                            <td class="text-white" th:text="${student.firstName}"></td>
+                            <td class="text-white" th:text="${student.lastName}"></td>
+                            <td class="text-white" th:text="${student.email}"></td>
+                            <td class="text-white" th:text="${student.phone}"></td>
+                            <td>
+                                <span th:if="${student.courseYear != null}" 
+                                      th:text="${student.courseYear + ' курс'}" 
+                                      class="modern-badge" style="background: var(--info-gradient); color: white;"></span>
+                            </td>
+                            <td>
+                                <span th:if="${student.group != null}" 
+                                      th:text="${student.group.name}" 
+                                      class="modern-badge" style="background: var(--success-gradient); color: white;"></span>
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a th:href="@{/students/view/{id}(id=${student.id})}" 
+                                       class="btn btn-sm btn-modern btn-info-modern" 
+                                       title="Просмотр">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a th:href="@{/students/edit/{id}(id=${student.id})}" 
+                                       class="btn btn-sm btn-modern btn-warning-modern" 
+                                       title="Редактировать">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <button type="button" 
+                                            class="btn btn-sm btn-modern btn-danger-modern" 
+                                            title="Удалить"
+                                            data-bs-toggle="modal" 
+                                            th:data-bs-target="'#deleteModal' + ${student.id}">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${students.content.size() == 0}">
+                            <td colspan="8" class="text-center text-white-50 py-5">
+                                <i class="fas fa-inbox fa-3x mb-3" style="opacity: 0.5;"></i><br>
+                                <h5>Студенты не найдены</h5>
+                                <p>Попробуйте изменить параметры поиска</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Пагинация -->
+        <nav th:if="${totalPages > 1}" class="mt-4">
+            <ul class="pagination justify-content-center">
+                <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                    <a class="page-link modern-form-control" 
+                       th:href="@{/students(page=${currentPage - 1}, size=${size}, sortBy=${sortBy}, sortDir=${sortDir}, search=${search}, groupId=${groupId}, courseYear=${courseYear}, startDate=${startDate}, endDate=${endDate})}">
+                        <i class="fas fa-chevron-left me-1"></i>Предыдущая
+                    </a>
+                </li>
+                <li th:each="pageNum : ${#numbers.sequence(0, totalPages - 1)}" 
+                    class="page-item" 
+                    th:classappend="${pageNum == currentPage} ? 'active'">
+                    <a class="page-link modern-form-control" 
+                       th:href="@{/students(page=${pageNum}, size=${size}, sortBy=${sortBy}, sortDir=${sortDir}, search=${search}, groupId=${groupId}, courseYear=${courseYear}, startDate=${startDate}, endDate=${endDate})}"
+                       th:text="${pageNum + 1}">
+                    </a>
+                </li>
+                <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? 'disabled'">
+                    <a class="page-link modern-form-control" 
+                       th:href="@{/students(page=${currentPage + 1}, size=${size}, sortBy=${sortBy}, sortDir=${sortDir}, search=${search}, groupId=${groupId}, courseYear=${courseYear}, startDate=${startDate}, endDate=${endDate})}">
+                        Следующая<i class="fas fa-chevron-right ms-1"></i>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+
+    <!-- Модальные окна удаления -->
+    <div th:each="student : ${students.content}" th:if="${students.content.size() > 0}">
+        <div class="modal fade" th:id="'deleteModal' + ${student.id}" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content" style="background: var(--glass-bg); backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: 20px;">
+                    <div class="modal-header" style="border-bottom: 1px solid rgba(255, 255, 255, 0.2);">
+                        <h5 class="modal-title text-white">
+                            <i class="fas fa-exclamation-triangle me-2"></i>Подтверждение удаления
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="text-white">Вы уверены, что хотите удалить студента 
+                           <strong th:text="${student.firstName + ' ' + student.lastName}"></strong>?</p>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="deleteType" id="softDelete" value="soft" checked>
+                            <label class="form-check-label text-white" for="softDelete">
+                                <i class="fas fa-trash-restore me-2"></i>Логическое удаление (в корзину)
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="deleteType" id="hardDelete" value="hard">
+                            <label class="form-check-label text-white" for="hardDelete">
+                                <i class="fas fa-trash me-2"></i>Физическое удаление (навсегда)
+                            </label>
+                        </div>
+                    </div>
+                    <div class="modal-footer" style="border-top: 1px solid rgba(255, 255, 255, 0.2);">
+                        <button type="button" class="btn btn-modern btn-secondary" data-bs-dismiss="modal">
+                            <i class="fas fa-times me-2"></i>Отмена
+                        </button>
+                        <form th:action="@{/students/delete/{id}(id=${student.id})}" method="post" class="d-inline">
+                            <input type="hidden" name="deleteType" id="deleteTypeInput">
+                            <button type="submit" class="btn btn-modern btn-danger-modern">
+                                <i class="fas fa-trash me-2"></i>Удалить
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modern Footer -->
+    <footer class="footer-modern">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5 class="mb-3">
+                        <i class="fas fa-graduation-cap me-2"></i>EduManager Pro
+                    </h5>
+                    <p class="mb-0">Современная система управления учебным процессом</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="mb-0">
+                        <i class="fas fa-code me-2"></i>
+                        Разработано с использованием современных технологий
+                    </p>
+                    <small class="text-muted">&copy; 2024 EduManager Pro. Все права защищены.</small>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Theme toggle functionality
+        function toggleTheme() {
+            const body = document.body;
+            const themeIcon = document.getElementById('theme-icon');
+            
+            if (body.classList.contains('dark-theme')) {
+                body.classList.remove('dark-theme');
+                themeIcon.className = 'fas fa-moon';
+                localStorage.setItem('theme', 'light');
+            } else {
+                body.classList.add('dark-theme');
+                themeIcon.className = 'fas fa-sun';
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        // Load saved theme
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedTheme = localStorage.getItem('theme');
+            const themeIcon = document.getElementById('theme-icon');
+            
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark-theme');
+                themeIcon.className = 'fas fa-sun';
+            }
+
+            // Обработка выбора типа удаления
+            document.querySelectorAll('input[name="deleteType"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    const modal = this.closest('.modal');
+                    const deleteTypeInput = modal.querySelector('#deleteTypeInput');
+                    deleteTypeInput.value = this.value;
+                });
+            });
+
+            // Add smooth animations
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver(function(entries) {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.animation = 'fadeInUp 0.6s ease forwards';
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.modern-card, .modern-table').forEach(card => {
+                observer.observe(card);
+            });
+        });
+    </script>
+</body>
+</html>
